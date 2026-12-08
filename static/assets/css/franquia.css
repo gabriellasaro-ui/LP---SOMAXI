@@ -350,6 +350,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[t
 .field select:invalid {
   color:#9aacc2;
 }
+.field select[aria-invalid="true"],
+.field input[aria-invalid="true"] {
+  border-color:var(--warn);
+}
 .field select option {
   color:var(--fg);
 }

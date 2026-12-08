@@ -69,6 +69,7 @@ const COOKIE_SITE_ID = '';
     const status = form.querySelector('[data-form-status]');
     const submitButton = form.querySelector('[type="submit"]');
     const phone = form.elements.whatsapp;
+    const investimento = form.elements.investimento;
     const submitLabel = submitButton.innerHTML;
     let started = false, sending = false, sent = false, eventId = null;
 
@@ -79,6 +80,19 @@ const COOKIE_SITE_ID = '';
     };
     phone.addEventListener('input', () => { phone.value = formatPhone(phone.value); validatePhone(); });
     phone.addEventListener('blur', validatePhone);
+
+    const validateInvestimento = () => {
+      if (!investimento) return true;
+      const valid = Boolean(investimento.value.trim());
+      investimento.setCustomValidity(valid ? '' : 'Selecione o capital disponível para investir.');
+      if (valid) {
+        investimento.removeAttribute('aria-invalid');
+        if (status.classList.contains('is-error')) status.textContent = '';
+      }
+      return valid;
+    };
+    investimento?.addEventListener('change', validateInvestimento);
+    investimento?.addEventListener('input', validateInvestimento);
 
     form.addEventListener('focusin', event => {
       if (!started && event.target.matches('input:not([type="hidden"]),select')) {
@@ -96,7 +110,20 @@ const COOKIE_SITE_ID = '';
       event.preventDefault();
       if (sending || sent) return;
       validatePhone();
-      if (!form.reportValidity()) return;
+      const hasInvestimento = validateInvestimento();
+      if (!form.reportValidity()) {
+        if (!hasInvestimento && investimento) {
+          investimento.setAttribute('aria-invalid', 'true');
+          showStatus('Selecione uma opção sobre o capital disponível para investimento antes de enviar.', 'error');
+        }
+        return;
+      }
+      if (!hasInvestimento && investimento) {
+        investimento.setAttribute('aria-invalid', 'true');
+        showStatus('Selecione uma opção sobre o capital disponível para investimento antes de enviar.', 'error');
+        investimento.focus();
+        return;
+      }
       if (form.elements.website?.value) return;
 
       // Bloqueia o envio enquanto o destino comercial nao estiver confirmado.
