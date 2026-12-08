@@ -161,6 +161,12 @@ const COOKIE_SITE_ID = '';
         form.querySelectorAll('input,select').forEach(field => { field.disabled = true; });
         status.tabIndex = -1;
         status.focus({ preventScroll: true });
+        // Página de obrigado com o botão de WhatsApp. Espera o GTM processar o lead (ou 1,2 s, se o GTM estiver bloqueado).
+        const thankYou = `/franquia-obrigado?lp=${encodeURIComponent(page.slug)}`;
+        let redirected = false;
+        const goToThankYou = () => { if (!redirected) { redirected = true; window.location.assign(thankYou); } };
+        window.dataLayer.push({ event: 'lp_redirect_obrigado', eventCallback: goToThankYou, eventTimeout: 1200 });
+        setTimeout(goToThankYou, 1500);
       } catch (_) {
         showStatus('Não foi possível confirmar o envio. Seus dados continuam preenchidos. Tente novamente.', 'error');
         submitButton.disabled = false;
